@@ -24,6 +24,8 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.3.1",
     "express-session": "^1.19.0",
+    "firebase-admin": "^14.7.0",
+    "google-auth-library": "^11.4.1",
     "helmet": "^8.1.0",
     "jsdom": "^31.0.1",
     "katex": "^0.19.1",

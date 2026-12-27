@@ -654,13 +654,7 @@ router.patch('/concours/questions/:id/statut', requireAdmin, async (req, res, ne
   } catch (err) { next(err) }
 })
 
-router.patch('/concours/questions/:id/statut', requireAdmin, async (req, res, next) => {
-  try {
-    const { statut } = req.body
-    await db.query('UPDATE concours.questions SET statut = $1 WHERE id = $2', [statut, req.params.id])
-    res.json({ success: true })
-  } catch (err) { next(err) }
-})
+
 
 router.get('/concours/series', requireAdmin, async (req, res, next) => {
   try {
