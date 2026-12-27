@@ -41,7 +41,7 @@ app.use(helmet({
 
 // Autorise le frontend Next.js (dev et prod via env) à appeler
 // l'API avec les cookies de session (withCredentials)
-const allowedOrigins = (process.env.FRONTEND_URLS || 'http://localhost:3001')
+const allowedOrigins = (process.env.FRONTEND_URLS ||   'http://localhost:3001,http://localhost:8080,http://192.168.137.1:8080')
   .split(',')
   .map(url => url.trim())
 
@@ -73,11 +73,18 @@ const limiterConnexion = rateLimit({
 
 // ========== CONFIGURATION ==========
 
+
+
+
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json({ limit: '2mb' }))
 
-
 const isProd = process.env.NODE_ENV === 'production'
+
+// Application mobile : reconnaît l'en-tête "Authorization: Bearer" (le site n'en envoie jamais)
+const authentifierJeton = require('./utils/authentifier-jeton')
+app.use(authentifierJeton)
+
 
 app.use(session({
   store: new pgSession({
@@ -163,6 +170,8 @@ function nettoyerReponse(valeur) {
   }
   return valeur
 }
+
+
 app.use('/api', (req, res, next) => {
   if (req.path.startsWith('/admin')) return next()
   const jsonOriginal = res.json.bind(res)
@@ -171,9 +180,12 @@ app.use('/api', (req, res, next) => {
 })
 
 // ========== API JSON (frontend Next.js) ==========
+app.use('/api/mobile/auth', require('./routes/mobile-auth'))  
 app.use('/api/contenus', require('./routes/contenus-public'))
 app.use('/api/stats', require('./routes/stats-public'))
 app.use('/api/pdf-contenus', require('./routes/pdf-contenus'))
+app.use('/api/mobile', require('./routes/mobile-app'))
+app.use('/api/admin/mobile', require('./routes/admin-mobile'))
 app.use('/api', require('./routes/api'))
 app.use('/api/admin/login', limiterConnexion)
 app.use('/api/admin/campagnes', require('./routes/admin-campagnes'))
